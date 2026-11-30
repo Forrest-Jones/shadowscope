@@ -1,0 +1,12 @@
+{
+  "name": "ShadowScope",
+  "short_name": "ShadowScope",
+  "description": "See yourself the way attackers do. A defensive exposure dashboard for assets you own.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080a0f",
+  "theme_color": "#080a0f",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

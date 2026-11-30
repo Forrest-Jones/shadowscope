@@ -1,0 +1,12 @@
+{
+  "name": "shadowscope",
+  "private": true,
+  "type": "module",
+  "description": "See yourself the way attackers do — a defensive exposure dashboard for assets you own.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT",
+  "author": "Forrest Jones"
+}

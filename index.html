@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShadowScope — See yourself the way attackers do</title>
+<meta name="description" content="A defensive exposure dashboard for assets you own. Check a password by k-anonymity, look up public ports and certificates, review forgotten archive pages, and learn how the surface, deep, and dark web actually differ.">
+<meta name="theme-color" content="#080a0f">
+<meta property="og:title" content="ShadowScope — See yourself the way attackers do">
+<meta property="og:description" content="A free, in-browser dashboard that shows what public internet records already say about assets you own. No account. No API keys.">
+<meta property="og:image" content="https://forrest-jones.github.io/shadowscope/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand">
+    <img src="assets/icon.svg" alt="" width="32" height="32">
+    <span>Shadow<b>Scope</b></span>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab-btn is-on" type="button" data-view="scope" aria-current="page">Scope</button>
+    <button class="tab-btn" type="button" data-view="learn">Hidden Internet 101</button>
+    <button class="tab-btn" type="button" data-view="about">About</button>
+  </nav>
+</header>
+<div id="demoBanner" class="demo" role="status" hidden>You’re looking at reserved demo data (192.0.2.10 and example.com), not a live host.</div>
+
+<main id="main" tabindex="-1">
+
+<section id="view-scope" class="view" aria-labelledby="h-scope">
+  <div class="hero card">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" class="ring-bg"/>
+        <circle cx="60" cy="60" r="52" class="ring-fg" id="scoreRing"/>
+      </svg>
+      <div class="ring-label"><strong id="scoreNum">—</strong><span>Exposure</span></div>
+    </div>
+    <div class="hero-text">
+      <p class="eyebrow">Defensive OSINT, for assets you own</p>
+      <h1 id="h-scope">See yourself the way attackers do</h1>
+      <h2 id="scoreTitle">No scan yet</h2>
+      <p id="scoreBlurb" class="muted">Run the built-in demo, or check an asset you own.</p>
+      <div id="miniStats" class="mini-stats"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Look up an asset you own</h2>
+    <p class="muted">ShadowScope only reads public records: open ports already published by InternetDB, certificates already logged in Certificate Transparency, DNS, and the Internet Archive. It does not attack, crawl the dark web, or scan third parties.</p>
+    <label class="field" for="targetInput">Domain or public IP</label>
+    <input id="targetInput" type="text" spellcheck="false" autocomplete="off" placeholder="yourdomain.com or 203.0.113.10" aria-describedby="targetHelp">
+    <p id="targetHelp" class="hint">Enter a name or address you own. The built-in demo uses the reserved documentation range 192.0.2.0/24 and example.com.</p>
+    <label class="check">
+      <input id="consentBox" type="checkbox">
+      <span>I own this asset, or I have written permission to review its public records.</span>
+    </label>
+    <div class="row">
+      <button type="button" class="btn primary" id="scanBtn">Scan public records</button>
+      <button type="button" class="btn" id="demoBtn">Run demo</button>
+      <button type="button" class="btn" id="myIpBtn">Use my public IP</button>
+    </div>
+    <p id="scanStatus" class="status" role="status"></p>
+  </div>
+
+  <div class="card">
+    <h2>Password check (k-anonymity)</h2>
+    <p class="muted">Your password is hashed in this browser with SHA-1. Only the first five characters of that hash are sent to the Have I Been Pwned range API. The password itself never leaves the device, and it is cleared from the box when the check finishes. There is no account and no key.</p>
+    <label class="field" for="pwInput">Password to check</label>
+    <input id="pwInput" type="password" autocomplete="new-password" placeholder="Type a password you want to test">
+    <div class="row">
+      <button type="button" class="btn primary" id="pwBtn">Check password</button>
+      <button type="button" class="btn" id="pwDemoBtn">Demo with “password”</button>
+    </div>
+    <div id="pwResult"></div>
+  </div>
+
+  <div id="results">
+    <h2 class="sec">Findings</h2>
+    <p id="resultMeta" class="result-meta" hidden></p>
+    <div id="findings" class="findings"></div>
+  </div>
+</section>
+
+<section id="view-learn" class="view" aria-labelledby="h-learn" hidden>
+  <h1 id="h-learn">Hidden Internet 101</h1>
+  <p class="lead">People talk about the “dark web” as if it were one secret basement. It isn’t. Most of what is hidden is ordinary, and most of what is dangerous is already visible on the public internet — if you know where to look.</p>
+
+  <div class="layers">
+    <article class="card layer">
+      <h2>Surface web</h2>
+      <p>Pages that search engines can find and list: news sites, shops, public blogs, this page. It is large, but it is only the part that is linked, crawlable, and meant to be found.</p>
+    </article>
+    <article class="card layer">
+      <h2>Deep web</h2>
+      <p>Anything not in a public index: your email, bank account, a paywalled paper, an admin panel, a private API. “Deep” does not mean criminal. Almost everything you sign into is deep web.</p>
+    </article>
+    <article class="card layer">
+      <h2>Dark web</h2>
+      <p>Services that live on overlay networks such as <a href="https://www.torproject.org/" target="_blank" rel="noopener noreferrer">Tor</a>, reached with special software and addresses (for example <code>.onion</code>). People use these networks for privacy — journalism, research, activism — and some people use them for crime. The network is a path, not a crime.</p>
+    </article>
+  </div>
+
+  <div class="card">
+    <h2>How Tor onion routing works</h2>
+    <p class="muted">Tor builds a three-hop circuit and wraps your request in three layers of encryption, like an onion. Each relay peels only its layer. No single hop can see both who you are and what you asked for. That is strong privacy, not magic: logging into a site, or a badly configured exit, can still identify you.</p>
+    <div id="onionRoot"></div>
+  </div>
+
+  <h2 class="sec">Search engines that show the internet’s hidden side</h2>
+  <p class="muted">These are the kinds of tools featured in explainers about “search engines for the hidden internet.” They index things Google is not trying to show you. They are powerful, and they are legal to use on data that is already public — especially data about systems you own.</p>
+  <div class="tools">
+    <article class="card">
+      <h3>Shodan</h3>
+      <p>A search engine of internet-connected devices and services: banners, open ports, sometimes software versions. ShadowScope uses the free, no-key <a href="https://internetdb.shodan.io/" target="_blank" rel="noopener noreferrer">InternetDB</a> subset for an address you provide.</p>
+    </article>
+    <article class="card">
+      <h3>Censys</h3>
+      <p>Another internet-wide view of hosts, services, and certificates. Useful for the same defensive question: what already shows up about my own servers? Censys typically needs an account, so this app links out rather than querying it.</p>
+    </article>
+    <article class="card">
+      <h3>crt.sh</h3>
+      <p>A search of Certificate Transparency logs. Every public HTTPS certificate is recorded, which is how forgotten subdomains — staging, VPN, admin — get discovered. ShadowScope queries the public JSON interface and falls back to a link if the browser blocks it.</p>
+    </article>
+    <article class="card">
+      <h3>Wayback Machine</h3>
+      <p>The Internet Archive’s snapshots of web pages, including ones you thought you deleted. Old admin paths, backups, or staff lists can live on here. ShadowScope lists public captures; it does not try to “un-delete” anything private that was never published.</p>
+    </article>
+    <article class="card">
+      <h3>Have I Been Pwned</h3>
+      <p>A catalog of known data breaches. This app only uses the <em>Pwned Passwords</em> range API, which is designed so the full password and full hash never leave your browser. To check an email address, use <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer">haveibeenpwned.com</a> directly.</p>
+    </article>
+    <article class="card">
+      <h3>Ahmia</h3>
+      <p>A search engine for Tor onion sites. ShadowScope does not crawl <code>.onion</code> addresses. If you want a reputable index, use <a href="https://ahmia.fi/" target="_blank" rel="noopener noreferrer">Ahmia</a> and the official <a href="https://www.torproject.org/" target="_blank" rel="noopener noreferrer">Tor Project</a> software. Stay on the legal side of whatever you read.</p>
+    </article>
+  </div>
+
+  <div class="card legal">
+    <h2>Legal and ethical lines</h2>
+    <ul class="lines">
+      <li><strong>Allowed here:</strong> reviewing public records about systems you own, or have written permission to test. Checking your own passwords with k-anonymity. Learning how Tor and these indexes work.</li>
+      <li><strong>Not allowed:</strong> scanning, probing, or logging into systems you do not own and do not have permission to test. Using these tools to break in, to buy or use stolen data, or to harass anyone. Running a port scan or exploit against a stranger’s host.</li>
+      <li><strong>Using Tor is legal</strong> in the United States. Many things people do with it are not. The path is not the crime; the act is.</li>
+      <li><strong>Public is not the same as yours to take.</strong> A forgotten backup in the Wayback Machine, or an open database listed in Shodan, is still someone else’s data if it is not yours.</li>
+      <li>If you do security work for an employer or a client, get the permission in writing first, and keep the work inside the agreed scope.</li>
+    </ul>
+    <p class="muted">This page is general education, not legal advice. If you are unsure, stop and ask a qualified person.</p>
+  </div>
+</section>
+
+<section id="view-about" class="view" aria-labelledby="h-about" hidden>
+  <h1 id="h-about">About ShadowScope</h1>
+  <div class="card">
+    <p>ShadowScope is a free, static web app. It runs in your browser, needs no account and no API keys, and is meant to help you see what public internet records already say about <em>your</em> assets — the same records a curious stranger can already query.</p>
+    <p>It was built as a defensive learning tool, not a weapon. There is no dark-web crawler, no exploit, and no scanner aimed at third parties. A consent box has to be checked before a live lookup. Well-known third-party properties are refused. The built-in demo uses only reserved documentation data.</p>
+  </div>
+  <div class="card">
+    <h2>Privacy</h2>
+    <ul>
+      <li>There is no ShadowScope server and no analytics.</li>
+      <li>A password is hashed in the browser. Only a five-character SHA-1 prefix is sent to Have I Been Pwned, which is the published k-anonymity design.</li>
+      <li>Live lookups go directly from your browser to public APIs (InternetDB, crt.sh, the Wayback Machine, and DNS over HTTPS). Those operators can see that a request was made, the same way they would if you visited their websites.</li>
+      <li>Nothing is written to an account. Refreshing the page clears the report.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Sources</h2>
+    <p class="muted">Shodan InternetDB, crt.sh Certificate Transparency, the Internet Archive Wayback Machine and CDX API, Cloudflare and Google DNS over HTTPS, Have I Been Pwned Pwned Passwords, the Tor Project, Ahmia, and CISA’s guidance on permissioned testing. CVE identifiers shown in the demo (such as CVE-2021-41773) are real issues, used here only as examples on reserved addresses.</p>
+    <p>Made by Forrest Jones. <a href="https://github.com/Forrest-Jones/shadowscope">Source on GitHub</a>. MIT License.</p>
+    <p class="muted">© <span id="year">2026</span> Forrest Jones. This software is provided as-is, for education. It is not a professional audit and not legal advice.</p>
+  </div>
+</section>
+</main>
+
+<nav class="bottom" aria-label="Primary">
+  <button class="nav-btn is-on" type="button" data-view="scope" aria-current="page">Scope</button>
+  <button class="nav-btn" type="button" data-view="learn">Learn</button>
+  <button class="nav-btn" type="button" data-view="about">About</button>
+</nav>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
